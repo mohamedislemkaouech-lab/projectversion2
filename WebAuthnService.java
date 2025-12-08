@@ -1,32 +1,42 @@
 package passkey;
 
 import modern.PasskeyCredential;
+import java.util.UUID;
 
 public class WebAuthnService {
-    // Référence vers le repository pour accéder aux passkeys
+
     private final CredentialRepository repository;
 
-    // Constructeur : injection du repository
     public WebAuthnService(CredentialRepository repository) {
         this.repository = repository;
     }
-    //  Enregistrer un utilisateur
+
+    // 🔹 Enregistrer un utilisateur
     public PasskeyCredential registerUser(String username) {
-        PasskeyManager manager = new PasskeyManager(repository);
-        return manager.createPasskey(username);
+        String id = UUID.randomUUID().toString();
+        PasskeyCredential credential = new PasskeyCredential(id, username, "FAKE_PUBLIC_KEY");
+        repository.save(credential);
+        return credential;
     }
-    // Authentification
+
+    // 🔹 Authentification simple
     public boolean authenticate(String id, String username) {
-        PasskeyManager manager = new PasskeyManager(repository);
-        return manager.validate(id, username); // Vérifie
+        PasskeyCredential credential = repository.findById(id);
+        return credential != null && credential.getUsername().equals(username);
     }
-    // Réinitialiser une passkey
+
+    // 🔹 Réinitialiser la passkey d'un utilisateur
     public PasskeyCredential resetPasskey(String username) {
-        PasskeyCredential old = repository.findByUsername(username);
-        if (old != null) repository.remove(username);
+        // Supprimer l'ancienne passkey
+        PasskeyCredential oldCred = repository.findByUsername(username);
+        if (oldCred != null) {
+            repository.remove(username);
+        }
+        // Créer et enregistrer une nouvelle passkey
         return registerUser(username);
     }
-    //Supprimer un utilisateur
+
+    // 🔹 Supprimer un utilisateur
     public boolean deleteUser(String username) {
         PasskeyCredential cred = repository.findByUsername(username);
         if (cred != null) {
@@ -36,4 +46,3 @@ public class WebAuthnService {
         return false;
     }
 }
-
