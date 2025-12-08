@@ -7,7 +7,6 @@ import io.javalin.Javalin;
 
 public class WebAuthnController {
 
-
     public static void main(String[] args) {
         // Initialisation du repository et du service WebAuthn
         CredentialRepository repo = new CredentialRepository();
